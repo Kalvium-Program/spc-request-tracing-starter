@@ -1,0 +1,310 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Trace Desk: Document Portal Log</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font:16px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;color:#17233a;background:#f4f7fb}
+.page{max-width:1180px;margin:auto;padding:18px}
+h1{font-size:1.6rem;margin:0 0 4px}
+h2{font-size:1.1rem;margin:0 0 8px}
+.lead{margin:0 0 14px;color:#41546b}
+.grid{display:grid;grid-template-columns:1.25fr 1fr;gap:14px;align-items:start}
+@media(max-width:900px){.grid{grid-template-columns:1fr}}
+section{background:#fff;border:1px solid #c9d4e3;border-radius:10px;padding:14px;margin-bottom:14px}
+label{display:block;font-weight:600;margin:10px 0 4px;font-size:.95rem}
+input,select,textarea{font:inherit;padding:7px 8px;border:1px solid #8ea0b8;border-radius:6px;width:100%;max-width:100%;background:#fff}
+textarea{min-height:64px}
+button{font:inherit;font-size:.95rem;border:0;background:#1554b8;color:#fff;border-radius:6px;padding:8px 12px;cursor:pointer;margin:6px 6px 0 0}
+button.alt{background:#e5edfb;color:#17233a;border:1px solid #9db3d6}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid #1554b8;outline-offset:2px}
+pre{margin:8px 0 0;background:#142032;color:#eef5ff;border-radius:8px;padding:10px 12px;font:12.5px/1.65 Menlo,Consolas,monospace;white-space:pre-wrap;overflow-wrap:anywhere;min-height:120px}
+.hit{background:#854d0e;color:#fff;border-radius:3px;display:inline-block;width:100%}
+.dim{color:#7d8da3}
+.receipt{border:2px dashed #7da2d8;background:#f2f7ff;border-radius:8px;padding:10px 12px;font-family:Menlo,Consolas,monospace;font-size:13px;white-space:pre-wrap}
+.small{font-size:.88rem;color:#455970}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media(max-width:560px){.row{grid-template-columns:1fr}}
+#panel{position:sticky;top:10px}
+.ck{display:flex;gap:8px;align-items:flex-start;padding:6px 8px;border-radius:6px;margin:4px 0;font-size:.92rem;border:1px solid #d3dcea;background:#f6f8fc}
+.ck b{min-width:1.2em}
+.ck.ok{background:#e3f5e8;border-color:#8fd2a3}
+.ck.no{background:#fdeaea;border-color:#e9a5a5}
+.ck.todo{color:#52657d}
+#summary{font-weight:700;margin:8px 0}
+#report{display:none}
+@media print{body>*{display:none!important}#report{display:block!important;white-space:pre-wrap;overflow-wrap:anywhere;font:11px/1.4 Menlo,Consolas,monospace;color:#000;background:#fff}}
+</style>
+</head>
+<body>
+<div class="page">
+<h1>Trace Desk: Document Portal Log</h1>
+<p class="lead">A local practice page. It generates a synthetic portal log from your practice code. No file is uploaded, no server runs, and no cloud service is contacted. Use only an anonymous practice code. Every token in the log is fake.</p>
+
+<div class="grid">
+<div>
+<section aria-labelledby="h0">
+<h2 id="h0">Start: your upload</h2>
+<label for="code">Practice code (3 to 12 letters or digits)</label>
+<input id="code" maxlength="12" autocomplete="off" spellcheck="false">
+<button id="go">Create my log</button><button id="clear" class="alt" type="button">Clear my saved work</button>
+<span id="codemsg" class="small" role="status" aria-live="polite"></span>
+<div id="receipt" class="receipt" style="display:none;margin-top:10px"></div>
+</section>
+
+<section aria-labelledby="h1">
+<h2 id="h1">The portal log</h2>
+<p class="small">Five uploads are mixed together. Line numbers belong to this page only. Type in the box to show only the lines that contain your text.</p>
+<label for="filter">Filter lines (file name, request ID, word)</label>
+<input id="filter" autocomplete="off" spellcheck="false">
+<button id="dl" class="alt" type="button">Download log as portal.log</button>
+<pre id="log" tabindex="0" aria-label="Portal log">Create your log first.</pre>
+<p class="small" id="count"></p>
+</section>
+
+<section aria-labelledby="t1">
+<h2 id="t1">Task 1: Find your request</h2>
+<p class="small">The browser showed you only the file name and the status. Use the file name to find your request ID. Then filter by that ID and count the lines.</p>
+<div class="row">
+<div><label for="rid">Your request ID (req-xxxx)</label><input id="rid" autocomplete="off" spellcheck="false"></div>
+<div><label for="cnt">Lines in the log that carry your ID</label><input id="cnt" inputmode="numeric" autocomplete="off"></div>
+</div>
+</section>
+
+<section aria-labelledby="t2">
+<h2 id="t2">Task 2: Build the trace</h2>
+<p class="small">For each part, choose the line where that part reports its final result for your request. If the log has no such line, choose "No line for my request".</p>
+<div class="row">
+<div><label for="sb">Browser</label><select id="sb"></select></div>
+<div><label for="sa">Application</label><select id="sa"></select></div>
+<div><label for="sw">Worker</label><select id="sw"></select></div>
+<div><label for="ss">Storage</label><select id="ss"></select></div>
+</div>
+</section>
+
+<section aria-labelledby="t3">
+<h2 id="t3">Task 3: Diagnose and explain</h2>
+<label for="diag">What does this log show about your upload?</label>
+<select id="diag">
+<option value="">Choose one</option>
+<option value="ok">All four parts reported. The file was processed and saved, as far as this log shows.</option>
+<option value="retry">The worker failed once, retried, and then processed the file. Storage then saved it.</option>
+<option value="nostore">The worker processed the file, but this log has no storage line for my request.</option>
+<option value="noworker">The worker never ran for my request.</option>
+</select>
+<label for="sens">One line should never have been written to a log. Which line number?</label><p class="small" style="margin:0">Your PDF hides the secret value automatically. Give the line number only.</p>
+<input id="sens" inputmode="numeric" autocomplete="off">
+<label for="ev">Evidence: quote line numbers from your trace and say what they show.</label>
+<textarea id="ev"></textarea>
+<label for="lim">Limit: what does this log not prove, and what would you check next?</label>
+<textarea id="lim"></textarea>
+<label for="ai">AI help used (write "none" if you used none)</label>
+<input id="ai" autocomplete="off">
+</section>
+</div>
+
+<div id="panel">
+<section aria-labelledby="hp">
+<h2 id="hp">Trace Check</h2>
+<p class="small">Updates as you work. It checks your selections and numbers. It cannot judge your written answers.</p>
+<div id="checks" aria-live="polite"></div>
+<div id="summary" role="status" aria-live="polite"></div>
+<button id="print" type="button">Print or save as PDF</button>
+<p class="small">In the print window, choose Save as PDF. Open the PDF and check that every part is there before you submit.</p>
+</section>
+</div>
+</div>
+</div>
+<pre id="report"></pre>
+
+<script>
+'use strict';
+var $ = function (i) { return document.getElementById(i); };
+var COMP = ['browser', 'application', 'worker', 'storage'];
+var LINES = [], ME = null, SCEN = 0, CODE = '';
+var STORE = 'traceDeskV1';
+
+function hash(s) { var h = 2166136261; for (var i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; }
+function rng(seed) { var a = seed; return function () { a |= 0; a = a + 0x6D2B79F5 | 0; var t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+function hex(r, n) { var s = ''; for (var i = 0; i < n; i++) s += '0123456789abcdef'[Math.floor(r() * 16)]; return s; }
+function pad(s, n) { s = String(s); while (s.length < n) s += ' '; return s; }
+function clock(t) { var s = t % 60; return '10:15:' + (s < 10 ? '0' : '') + s; }
+function esc(s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;'); }
+
+function generate(code) {
+  var h = hash(code), r = rng(h), scen = h % 3, used = {};
+  function uid() { var x; do { x = 'req-' + hex(r, 4); } while (used[x]); used[x] = 1; return x; }
+  var starts = [0, 1, 2, 3, 4];
+  for (var i = starts.length - 1; i > 0; i--) { var j = Math.floor(r() * (i + 1)); var tmp = starts[i]; starts[i] = starts[j]; starts[j] = tmp; }
+  var files = ['sample-' + code + '.pdf', 'fees.pdf', 'marks.pdf', 'bonafide.pdf', 'id-photo.pdf'];
+  var ev = [], seq = 0;
+  function add(t, level, id, part, msg, tag) { ev.push({ t: t, seq: seq++, level: level, id: id, part: part, msg: msg, tag: tag || '' }); }
+  var ids = [];
+  files.forEach(function (f, k) {
+    var id = uid(); ids.push(id);
+    var t0 = starts[k], tw = t0 + 2 + Math.floor(r() * 3), isMe = k === 0;
+    add(t0, 'INFO', id, 'browser', 'POST /upload file=' + f, isMe ? 'me-browser' : '');
+    if (f === 'marks.pdf') add(t0, 'DEBUG', id, 'application', 'forwarded request headers Authorization: Bearer synthetic-' + hex(r, 6), 'secret');
+    add(t0, 'INFO', id, 'application', 'received file=' + f + '; response 202 Accepted', isMe ? 'me-application' : '');
+    if (isMe && scen === 1) {
+      add(tw, 'WARN', id, 'worker', 'timeout reading incoming file; retry 1 of 3', 'me-worker-fail');
+      add(tw + 2, 'INFO', id, 'worker', 'retry 1 ok; processed file=' + f, 'me-worker');
+      add(tw + 3, 'INFO', id, 'storage', 'saved object docs/' + hex(r, 4), 'me-storage');
+    } else if (isMe && scen === 2) {
+      add(tw, 'INFO', id, 'worker', 'processed file=' + f + '; type ok', 'me-worker');
+    } else {
+      add(tw, 'INFO', id, 'worker', 'processed file=' + f + '; type ok', isMe ? 'me-worker' : '');
+      if (f === 'fees.pdf') {
+        add(tw + 1, 'ERROR', id, 'storage', 'write timed out; retry 1 of 3');
+        add(tw + 3, 'INFO', id, 'storage', 'saved object docs/' + hex(r, 4));
+      } else add(tw + 1, 'INFO', id, 'storage', 'saved object docs/' + hex(r, 4), isMe ? 'me-storage' : '');
+    }
+  });
+  add(1 + Math.floor(r() * 3), 'INFO', '-', 'system', 'health check ok');
+  add(6 + Math.floor(r() * 3), 'INFO', '-', 'system', 'health check ok');
+  ev.sort(function (a, b) { return a.t - b.t || a.seq - b.seq; });
+  var lines = ev.map(function (e, i) {
+    e.n = i + 1;
+    e.text = pad(e.n, 3) + clock(e.t) + '  ' + pad(e.level, 5) + '  ' + pad(e.id, 8) + '  ' + pad(e.part, 12) + e.msg;
+    return e;
+  });
+  var me = { id: ids[0], file: files[0], scen: scen };
+  lines.forEach(function (e) { if (e.tag) me[e.tag] = e; });
+  me.secret = lines.filter(function (e) { return e.tag === 'secret'; })[0];
+  me.count = lines.filter(function (e) { return e.id === me.id; }).length;
+  me.browserTime = me['me-browser'].t;
+  return { lines: lines, me: me, scen: scen };
+}
+
+function fillSelects() {
+  ['sb', 'sa', 'sw', 'ss'].forEach(function (id) {
+    var sel = $(id), keep = sel.value;
+    sel.innerHTML = '';
+    var o = document.createElement('option'); o.value = ''; o.textContent = 'Choose a line'; sel.appendChild(o);
+    LINES.forEach(function (e, i) { var p = document.createElement('option'); p.value = String(i); p.textContent = e.text.replace(/\s+/g, ' '); sel.appendChild(p); });
+    var n = document.createElement('option'); n.value = 'none'; n.textContent = 'No line for my request'; sel.appendChild(n);
+    if (keep) sel.value = keep;
+  });
+}
+
+function renderLog() {
+  if (!LINES.length) return;
+  var q = $('filter').value.trim().toLowerCase(), out = [], shown = 0;
+  LINES.forEach(function (e) {
+    var hit = q && e.text.toLowerCase().indexOf(q) > -1;
+    if (q && !hit) { return; }
+    shown++; out.push(hit ? '<span class="hit">' + esc(e.text) + '</span>' : esc(e.text));
+  });
+  $('log').innerHTML = out.join('\n') || '<span class="dim">No line contains that text.</span>';
+  $('count').textContent = q ? ('Showing ' + shown + ' of ' + LINES.length + ' lines.') : ('Showing all ' + LINES.length + ' lines.');
+}
+
+function validCode(c) { return /^[a-z0-9]{3,12}$/.test(c); }
+
+function start(code) {
+  CODE = code; var g = generate(code); LINES = g.lines; ME = g.me; SCEN = g.scen;
+  var r = $('receipt'); r.style.display = 'block';
+  r.textContent = 'What your browser showed\n  Upload complete\n  file:   ' + ME.file + '\n  status: 202 Accepted\n  time:   ' + clock(ME.browserTime) + '\n  request ID: not shown to you';
+  fillSelects(); renderLog(); check();
+}
+
+function lineOf(sel) { if (sel === '' ) return null; if (sel === 'none') return 'none'; return LINES[Number(sel)]; }
+
+function stage(id, comp, expected) {
+  var v = lineOf($(id).value);
+  if (v === null) return { s: 'todo', m: 'Not chosen yet.' };
+  if (v === 'none') return expected ? { s: 'no', m: 'Your request does have a ' + comp + ' line. Filter by your request ID and look again.' } : { s: 'ok', m: 'Correct. There is no ' + comp + ' line for your request in this log.' };
+  if (!expected) return { s: 'no', m: 'Line ' + v.n + ' is not yours (' + v.id + '). Your request has no ' + comp + ' line in this log.' };
+  if (v.id !== ME.id) return { s: 'no', m: 'Line ' + v.n + ' belongs to ' + v.id + ', not your request.' };
+  if (v.part !== comp) return { s: 'no', m: 'Line ' + v.n + ' is from the ' + v.part + ', not the ' + comp + '.' };
+  if (v !== expected) return { s: 'no', m: 'Line ' + v.n + ' is an earlier attempt. Choose the line where the ' + comp + ' finished.' };
+  return { s: 'ok', m: 'Line ' + v.n + ' is correct.' };
+}
+
+function words(s) { var t = s.trim(); return t ? t.split(/\s+/).length : 0; }
+
+function evaluate() {
+  if (!ME) return [];
+  var out = [], rid = $('rid').value.trim().toLowerCase(), cnt = $('cnt').value.trim();
+  out.push({ n: 'Task 1: request ID', r: rid === '' ? { s: 'todo', m: 'Not entered yet.' } : (rid === ME.id ? { s: 'ok', m: 'Correct.' } : { s: 'no', m: 'That ID is not the one on your file name. Filter by your file name and read the ID on that line.' }) });
+  out.push({ n: 'Task 1: line count', r: cnt === '' ? { s: 'todo', m: 'Not entered yet.' } : (Number(cnt) === ME.count ? { s: 'ok', m: 'Correct.' } : { s: 'no', m: 'Count again. Filter by your request ID and count every line, including warnings.' }) });
+  out.push({ n: 'Task 2: browser', r: stage('sb', 'browser', ME['me-browser']) });
+  out.push({ n: 'Task 2: application', r: stage('sa', 'application', ME['me-application']) });
+  out.push({ n: 'Task 2: worker', r: stage('sw', 'worker', ME['me-worker']) });
+  out.push({ n: 'Task 2: storage', r: stage('ss', 'storage', ME['me-storage']) });
+  var map = { 0: 'ok', 1: 'retry', 2: 'nostore' }, d = $('diag').value;
+  out.push({ n: 'Task 3: diagnosis', r: d === '' ? { s: 'todo', m: 'Not chosen yet.' } : (d === map[SCEN] ? { s: 'ok', m: 'Matches the lines in your trace.' } : { s: 'no', m: 'This does not match your trace. Re-read the lines you selected, including any warning.' }) });
+  var sv = $('sens').value.trim();
+  out.push({ n: 'Task 3: line that should not be logged', r: sv === '' ? { s: 'todo', m: 'Not entered yet.' } : (Number(sv) === ME.secret.n ? { s: 'ok', m: 'Correct.' } : { s: 'no', m: 'Line ' + sv + ' does not hold a secret. Look for a credential written in plain text.' }) });
+  var ev = $('ev').value, lim = $('lim').value, ai = $('ai').value.trim();
+  var wok = words(ev) >= 12 && /\d/.test(ev) && words(lim) >= 10 && ai !== '';
+  out.push({ n: 'Task 3: written parts present', r: wok ? { s: 'ok', m: 'Length and line numbers found. Your meaning is not checked here.' } : { s: (ev || lim || ai) ? 'no' : 'todo', m: 'Evidence needs 12 words and a line number. Limit needs 10 words. Fill in the AI help line.' } });
+  return out;
+}
+
+function check() {
+  var res = evaluate(), box = $('checks'), ok = 0;
+  box.innerHTML = '';
+  res.forEach(function (c) {
+    if (c.r.s === 'ok') ok++;
+    var d = document.createElement('div'); d.className = 'ck ' + c.r.s;
+    var b = document.createElement('b'); b.textContent = c.r.s === 'ok' ? '\u2713' : (c.r.s === 'no' ? '\u2717' : '\u2022');
+    var t = document.createElement('span'); t.textContent = c.n + ': ' + c.r.m;
+    d.appendChild(b); d.appendChild(t); box.appendChild(d);
+  });
+  $('summary').textContent = res.length ? (ok === res.length ? 'All checks passed' : ok + ' of ' + res.length + ' checks passed') : 'Create your log to begin.';
+  save();
+}
+
+var FIELDS = ['code', 'filter', 'rid', 'cnt', 'sb', 'sa', 'sw', 'ss', 'diag', 'sens', 'ev', 'lim', 'ai'];
+function save() { try { var o = {}; FIELDS.forEach(function (f) { o[f] = $(f).value; }); localStorage.setItem(STORE, JSON.stringify(o)); } catch (e) { } }
+function load() {
+  var o = null; try { o = JSON.parse(localStorage.getItem(STORE) || 'null'); } catch (e) { }
+  if (!o || !validCode(o.code || '')) return;
+  $('code').value = o.code; start(o.code);
+  FIELDS.forEach(function (f) { if (f !== 'code' && o[f] !== undefined) $(f).value = o[f]; });
+  renderLog(); check();
+}
+
+$('go').addEventListener('click', function () {
+  var c = $('code').value.trim().toLowerCase();
+  if (!validCode(c)) { $('codemsg').textContent = ' Use 3 to 12 letters or digits, with no spaces.'; return; }
+  if (CODE && c !== CODE && !window.confirm('This replaces your current log and answers. Continue?')) return;
+  $('codemsg').textContent = ' Log created.';
+  if (c !== CODE) { ['filter', 'rid', 'cnt', 'sb', 'sa', 'sw', 'ss', 'diag', 'sens', 'ev', 'lim', 'ai'].forEach(function (f) { $(f).value = ''; }); }
+  start(c);
+});
+['filter'].forEach(function (i) { $(i).addEventListener('input', renderLog); });
+FIELDS.forEach(function (f) { if (f !== 'code') { $(f).addEventListener('input', check); $(f).addEventListener('change', check); } });
+$('dl').addEventListener('click', function () {
+  if (!LINES.length) { $('codemsg').textContent = ' Create your log first.'; return; }
+  var text = LINES.map(function (e) { return e.text.replace(/^\s*\d+\s+/, ''); }).join('\n') + '\n';
+  var a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([text], { type: 'text/plain' })); a.download = 'portal.log';
+  document.body.appendChild(a); a.click(); a.remove();
+});
+$('print').addEventListener('click', function () {
+  if (!ME) { $('codemsg').textContent = ' Create your log before printing.'; return; }
+  var res = evaluate();
+  function pick(id) { var v = lineOf($(id).value); return v === null ? 'Not chosen' : (v === 'none' ? 'No line for my request' : v.text.replace(/\s+/g, ' ')); }
+  var rep = 'TRACE DESK EVIDENCE REPORT\nPractice code: ' + CODE + '\n\n' +
+    'WHAT THE BROWSER SHOWED\n' + $('receipt').textContent + '\n\n' +
+    'EVIDENCE 1: REQUEST\nRequest ID: ' + ($('rid').value || 'Not entered') + '\nLines carrying my ID: ' + ($('cnt').value || 'Not entered') + '\n\n' +
+    'EVIDENCE 2: TRACE\nBrowser: ' + pick('sb') + '\nApplication: ' + pick('sa') + '\nWorker: ' + pick('sw') + '\nStorage: ' + pick('ss') + '\n\n' +
+    'EVIDENCE 3: DIAGNOSIS\nDiagnosis: ' + ($('diag').value ? $('diag').options[$('diag').selectedIndex].text : 'Not chosen') + '\nLine that should not be logged: ' + ($('sens').value || 'Not entered') +
+    '\nEvidence: ' + $('ev').value + '\nLimit: ' + $('lim').value + '\nAI help: ' + $('ai').value + '\n\n' +
+    'TRACE CHECK (' + $('summary').textContent + ')\n' + res.map(function (c) { return (c.r.s === 'ok' ? '[pass] ' : '[not yet] ') + c.n; }).join('\n') + '\n\n' +
+    'FULL PORTAL LOG\n' + LINES.map(function (e) { return e.text; }).join('\n');
+  rep = rep.replace(/(Bearer\s+)\S+/gi, '$1[hidden in this report]');
+  $('report').textContent = rep; window.print();
+});
+$('clear').addEventListener('click', function () {
+  if (!window.confirm('This erases your practice code and all your answers from this browser. Continue?')) return;
+  try { localStorage.removeItem(STORE); } catch (e) { }
+  window.location.reload();
+});
+load();
+</script>
+</body>
+</html>

@@ -1,0 +1,14 @@
+10:15:00  INFO   req-a47c  browser     POST /upload file=timetable.pdf
+10:15:00  INFO   req-a47c  application received file=timetable.pdf; response 202 Accepted
+10:15:01  INFO   req-b81f  browser     POST /upload file=fees.pdf
+10:15:01  INFO   req-b81f  application received file=fees.pdf; response 202 Accepted
+10:15:02  INFO   req-c5d2  browser     POST /upload file=marks.pdf
+10:15:02  DEBUG  req-c5d2  application forwarded request headers Authorization: Bearer synthetic-9d41
+10:15:02  INFO   req-c5d2  application received file=marks.pdf; response 202 Accepted
+10:15:03  INFO   req-a47c  worker      processed file=timetable.pdf; type ok
+10:15:04  WARN   req-b81f  worker      timeout reading incoming file; retry 1 of 3
+10:15:04  INFO   -         system      health check ok
+10:15:05  INFO   req-a47c  storage     saved object docs/a47c
+10:15:06  INFO   req-b81f  worker      retry 1 ok; processed file=fees.pdf
+10:15:06  INFO   req-c5d2  worker      processed file=marks.pdf; type ok
+10:15:07  INFO   req-b81f  storage     saved object docs/b81f
